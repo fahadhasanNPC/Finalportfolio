@@ -1,0 +1,22 @@
+{
+  "name": "mern-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal portfolio with admin dashboard. MongoDB, Express, React, Node. Deploys to Vercel.",
+  "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "node --env-file-if-exists=.env --watch server/dev.js",
+    "build": "npm --prefix client install && npm --prefix client run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.18.0"
+  }
+}

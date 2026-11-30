@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/* Theme tokens. Each theme only swaps CSS variables, so every component
+   works in every theme without extra classes. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+:root,
+[data-theme="knight"] {
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --elevated: #18181b;
+  --line: #26262b;
+  --fg: #ededee;
+  --muted: #9a9aa3;
+  --accent: #f2c230;
+  --accent-fg: #141414;
+  --danger: #f2706a;
+  color-scheme: dark;
+}
+
+[data-theme="signal"] {
+  --bg: #070b14;
+  --surface: #0c1220;
+  --elevated: #121a2c;
+  --line: #1f2a42;
+  --fg: #e6ebf5;
+  --muted: #8f9ab2;
+  --accent: #ffd34d;
+  --accent-fg: #0b0f1a;
+  --danger: #ff7a73;
+  color-scheme: dark;
+}
+
+[data-theme="asylum"] {
+  --bg: #090d0b;
+  --surface: #0f1512;
+  --elevated: #151d19;
+  --line: #23312a;
+  --fg: #e4ece7;
+  --muted: #8ea096;
+  --accent: #8fd16a;
+  --accent-fg: #0b120d;
+  --danger: #f2786f;
+  color-scheme: dark;
+}
+
+[data-theme="manor"] {
+  --bg: #f3f4f6;
+  --surface: #fbfbfc;
+  --elevated: #ffffff;
+  --line: #dfe1e6;
+  --fg: #16171a;
+  --muted: #565b69;
+  --accent: #8a6406;
+  --accent-fg: #fdfcf8;
+  --danger: #b4231b;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Subtle film grain, fixed so it never repaints while scrolling. */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 0%, var(--elevated) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
