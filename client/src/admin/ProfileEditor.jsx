@@ -11,6 +11,7 @@ const GROUPS = [
   { title: 'Basics', names: ['name', 'title', 'tagline', 'bio', 'avatar', 'available'] },
   { title: 'Contact', names: ['location', 'email', 'phone', 'resumeUrl'] },
   { title: 'Social links', names: ['github', 'linkedin', 'x', 'facebook', 'website'] },
+  { title: 'Signal', names: ['signalEmblem'] },
 ];
 
 export default function ProfileEditor() {

@@ -1,5 +1,7 @@
+import { useRef, useState } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion } from 'motion/react';
 import { ArrowRight, DownloadSimple } from '@phosphor-icons/react';
+import HeroSignal from './HeroSignal.jsx';
 import { Button, Img } from './ui.jsx';
 import Socials from './Socials.jsx';
 import { initials } from '../lib/utils.js';
@@ -8,6 +10,9 @@ const EASE = [0.16, 1, 0.3, 1];
 
 export default function Hero({ profile, hasProjects }) {
   const reduce = useReducedMotion();
+  const sectionRef = useRef(null);
+  const nameRef = useRef(null);
+  const [lit, setLit] = useState(false);
   // A soft "searchlight" follows the pointer, like a signal sweeping the sky.
   const mx = useMotionValue(-1000);
   const my = useMotionValue(-1000);
@@ -23,7 +28,8 @@ export default function Hero({ profile, hasProjects }) {
     reduce ? {} : { initial: { opacity: 0, y: 28 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: 0.1 + i * 0.08, ease: EASE } };
 
   return (
-    <section id="top" onPointerMove={reduce ? undefined : onMove} className="relative flex min-h-[100dvh] items-center overflow-hidden">
+    <section ref={sectionRef} id="top" onPointerMove={reduce ? undefined : onMove} className="relative flex min-h-[100dvh] items-center overflow-hidden">
+      <HeroSignal sectionRef={sectionRef} targetRef={nameRef} onLit={setLit} />
       <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: light }} />
       <div
         aria-hidden
@@ -43,7 +49,7 @@ export default function Hero({ profile, hasProjects }) {
             </motion.span>
           )}
           <motion.h1 {...enter(1)} className="mt-6 font-display text-5xl font-semibold leading-[1.02] tracking-tight md:text-7xl">
-            {profile.name}
+            <span ref={nameRef} className={`hero-name${lit ? ' is-lit' : ''}`}>{profile.name}</span>
           </motion.h1>
           <motion.p {...enter(2)} className="mt-3 font-display text-xl text-accent md:text-2xl">
             {profile.title}

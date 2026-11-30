@@ -117,7 +117,121 @@ body {
   to { background-position: -200% 0; }
 }
 
+/* ---- Signal effects ---- */
+.signal-star {
+  opacity: 0.55;
+  animation: twinkle 3.2s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: 0.15; }
+  to { opacity: 0.8; }
+}
+.signal-cloud {
+  filter: blur(18px);
+  animation: drift 40s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: translateX(-6vw); }
+  to { transform: translateX(6vw); }
+}
+.signal-spot {
+  animation: spot-breathe 5s ease-in-out 2.4s infinite alternate;
+}
+@keyframes spot-breathe {
+  from { transform: translateX(-0.6vmin) scale(1); }
+  to { transform: translateX(0.6vmin) scale(1.015); }
+}
+
+/* Searchlight that lands on the name when the page loads */
+.hero-signal { mix-blend-mode: screen; }
+.hero-signal-spot { mix-blend-mode: screen; animation: spot-breathe 5s ease-in-out 3s infinite alternate; }
+[data-theme='manor'] .hero-signal,
+[data-theme='manor'] .hero-signal-spot { mix-blend-mode: multiply; opacity: 0.45; }
+.hero-name {
+  transition: color 0.9s ease, text-shadow 0.9s ease;
+}
+.hero-name.is-lit {
+  color: color-mix(in oklab, var(--fg) 82%, var(--accent));
+  text-shadow:
+    0 0 18px color-mix(in oklab, var(--accent) 55%, transparent),
+    0 0 60px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+[data-theme='manor'] .hero-name.is-lit {
+  text-shadow: 0 0 22px color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+/* Laser beams across the page */
+.laser line { fill: none; stroke: var(--accent); }
+.laser-glow { stroke-width: 14px; opacity: 0; transition: opacity 1.2s ease 0.6s; }
+.laser-mid { stroke-width: 3px; opacity: 0; transition: opacity 1s ease 0.5s; }
+.laser-core {
+  stroke-width: 1.2px;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.laser-pulse {
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-dasharray: 5 95;
+  opacity: 0;
+  animation: laser-run 9s linear infinite;
+  transition: opacity 0.6s ease 1.4s;
+}
+.laser.on .laser-glow { opacity: 0.05; }
+.laser.on .laser-mid { opacity: 0.14; }
+.laser.on .laser-core { stroke-dashoffset: 0; opacity: 0.75; }
+.laser.on .laser-pulse { opacity: 0.9; filter: drop-shadow(0 0 4px var(--accent)); }
+@keyframes laser-run {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+.laser-flare {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--accent) 70%, white);
+  box-shadow: 0 0 12px 3px color-mix(in oklab, var(--accent) 70%, transparent), 0 0 40px 10px color-mix(in oklab, var(--accent) 25%, transparent);
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.5s ease 1.3s, transform 0.5s ease 1.3s;
+}
+.laser-flare.on { opacity: 1; transform: scale(1); animation: flare 2.4s ease-in-out 2s infinite alternate; }
+@keyframes flare {
+  from { box-shadow: 0 0 10px 2px color-mix(in oklab, var(--accent) 60%, transparent), 0 0 30px 8px color-mix(in oklab, var(--accent) 18%, transparent); }
+  to { box-shadow: 0 0 16px 4px color-mix(in oklab, var(--accent) 80%, transparent), 0 0 54px 14px color-mix(in oklab, var(--accent) 30%, transparent); }
+}
+[data-theme='manor'] .laser.on .laser-core { opacity: 0.5; }
+[data-theme='manor'] .laser.on .laser-pulse { opacity: 0.6; }
+
+/* Two faint searchlight beams sweeping behind the hero (unused, kept for reuse) */
+.hero-beam {
+  position: absolute;
+  bottom: -10%;
+  width: 46vmin;
+  height: 120%;
+  transform-origin: 50% 100%;
+  background: linear-gradient(to top, color-mix(in oklab, var(--accent) 22%, transparent), transparent 75%);
+  clip-path: polygon(48% 100%, 52% 100%, 100% 0, 0 0);
+  filter: blur(10px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: sweep 14s ease-in-out infinite alternate;
+}
+.hero-beam.b2 {
+  animation-duration: 18s;
+  animation-direction: alternate-reverse;
+  opacity: 0.35;
+}
+@keyframes sweep {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(18deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .laser-pulse { display: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -33,6 +33,7 @@ export const PROFILE_FIELDS = [
   { name: 'phone', label: 'Phone (optional)', type: 'text' },
   { name: 'resumeUrl', label: 'Resume (PDF)', type: 'file', accept: 'application/pdf' },
   { name: 'available', label: 'Show "Open to opportunities" badge', type: 'boolean' },
+  { name: 'signalEmblem', label: 'Signal emblem', type: 'image', help: 'Your own logo, projected in the searchlight. A dark logo on a white or transparent background works best. Leave empty to show your initials.' },
   { name: 'github', label: 'GitHub URL', type: 'url' },
   { name: 'linkedin', label: 'LinkedIn URL', type: 'url' },
   { name: 'x', label: 'X / Twitter URL', type: 'url' },

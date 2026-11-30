@@ -2,7 +2,7 @@ import { ArrowUp } from '@phosphor-icons/react';
 
 export default function Footer({ name }) {
   return (
-    <footer className="border-t border-line">
+    <footer className="relative border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-5 py-10 text-sm text-muted sm:flex-row sm:items-center md:px-8">
         <p>
           © {new Date().getFullYear()} {name}. Built with MongoDB, Express, React and Node.

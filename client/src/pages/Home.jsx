@@ -11,6 +11,7 @@ import Contact from '../components/Contact.jsx';
 import Footer from '../components/Footer.jsx';
 import CommandPalette from '../components/CommandPalette.jsx';
 import SignalOverlay from '../components/SignalOverlay.jsx';
+import LaserField from '../components/LaserField.jsx';
 import OwnerButton from '../components/OwnerButton.jsx';
 import { useNavigate } from 'react-router-dom';
 import { ADMIN_BASE } from '../lib/owner.js';
@@ -106,12 +107,13 @@ export default function Home() {
   };
 
   return (
-    <div className="grain min-h-[100dvh]">
+    <div className="grain relative min-h-[100dvh]">
+      <LaserField />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg">
         Skip to content
       </a>
       <Nav name={profile.name} links={visible} onOpenPalette={() => setPalette(true)} />
-      <main id="main">
+      <main id="main" className="relative">
         <Hero profile={profile} hasProjects={visible.some((s) => s.key === 'projects')} />
         {visible.map((s) => (
           <div key={s.key}>{render[s.key]()}</div>
@@ -119,7 +121,7 @@ export default function Home() {
       </main>
       <Footer name={profile.name} />
       <CommandPalette open={palette} onClose={() => setPalette(false)} links={visible} profile={profile} onSignal={openSignal} />
-      <SignalOverlay open={signal} onClose={closeSignal} name={profile.name} />
+      <SignalOverlay open={signal} onClose={closeSignal} name={profile.name} emblem={profile.signalEmblem} />
       <OwnerButton />
     </div>
   );
