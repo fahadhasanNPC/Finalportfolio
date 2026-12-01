@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import { motion, useReducedMotion } from 'motion/react';
+import { ArrowsClockwise } from '@phosphor-icons/react';
 
 // Shows one line (poetry, advice, motivation) in the hero, a different one
 // on every refresh. Depending on Dashboard > Settings > Homepage line, lines
@@ -77,10 +78,20 @@ export default function HeroLine({ lines, source = 'web', delay = 0.45 }) {
   const reduce = useReducedMotion();
   const list = useLines(lines, source);
   const [line, setLine] = useState(null);
+  const [spins, setSpins] = useState(0); // how many times "New line" was pressed
   // Pick once per page load, as soon as the lines are ready.
   useEffect(() => {
     if (list && !line) setLine(pickNext(list));
   }, [list, line]);
+
+  // Swap to the next line in place, no page reload. Uses the same queue,
+  // so it never repeats the line just shown.
+  const next = () => {
+    if (!list || list.length < 2) return;
+    setSpins((n) => n + 1);
+    setLine(pickNext(list));
+  };
+  const canSwap = list && list.length > 1;
 
   return (
     <figure className="mt-7 max-w-[48ch] border-l-2 border-accent/60 pl-4" aria-live="polite">
@@ -88,7 +99,7 @@ export default function HeroLine({ lines, source = 'web', delay = 0.45 }) {
         key={line?._id || 'empty'}
         initial={reduce ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: line ? 1 : 0, y: 0 }}
-        transition={{ duration: 0.8, delay: line ? delay : 0, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: spins ? 0.45 : 0.8, delay: line && !spins ? delay : 0, ease: [0.16, 1, 0.3, 1] }}
       >
         {/* Fixed height so nothing below moves: four lines of space on phones, three on larger screens */}
         <blockquote className="hero-line line-clamp-4 h-[6.4em] text-[14px] leading-[1.6] text-fg/85 md:line-clamp-3 md:h-[4.8em] md:text-base">
@@ -105,6 +116,24 @@ export default function HeroLine({ lines, source = 'web', delay = 0.45 }) {
           )}
         </figcaption>
       </motion.div>
+      {/* Outside the animated block so the button stays put while the line fades */}
+      {canSwap && line && (
+        <button
+          type="button"
+          onClick={next}
+          className="group mt-3 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted transition-colors hover:border-accent/60 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97]"
+          aria-label="Show another line"
+        >
+          <motion.span
+            className="inline-flex"
+            animate={{ rotate: reduce ? 0 : spins * 360 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <ArrowsClockwise size={13} weight="bold" />
+          </motion.span>
+          New line
+        </button>
+      )}
     </figure>
   );
 }
