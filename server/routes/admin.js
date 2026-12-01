@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import { Item, Message, Visit, Profile } from '../models.js';
+import { Item, Message, Visit, Profile, Library, Suggestion } from '../models.js';
+import { cleanImdbRows, mergeLibrary, fillPosters, malConfigured, tmdbConfigured, posterUrl } from '../media.js';
 import { getProfileDoc, cleanItemData, cleanProfileData, cleanSettings, missingRequired } from '../content.js';
 import { SCHEMAS, DEFAULT_SETTINGS } from '../../shared/schemas.js';
 
@@ -100,12 +101,92 @@ router.delete('/messages/:id', async (req, res) => {
 
 /* ---------- Overview stats ---------- */
 
+/* ---------- Watchlist (IMDb import) ---------- */
+
+async function libraryDoc() {
+  return (await Library.findOne({ key: 'imdb' })) || new Library({ key: 'imdb', items: [] });
+}
+
+function librarySummary(doc) {
+  const items = doc.items || [];
+  return {
+    total: items.length,
+    watched: items.filter((x) => x.status === 'watched').length,
+    want: items.filter((x) => x.status === 'want').length,
+    withPoster: items.filter((x) => x.poster && x.poster !== 'none').length,
+    missingPoster: items.filter((x) => !x.poster).length,
+    updatedAt: doc.updatedAt || null,
+    malConfigured: malConfigured(),
+    tmdbConfigured: tmdbConfigured(),
+    preview: items.slice(0, 12).map((x) => ({ id: x.id, title: x.title, year: x.year, status: x.status, poster: posterUrl(x.poster) })),
+  };
+}
+
+router.get('/library', async (_req, res) => {
+  res.json(librarySummary(await libraryDoc()));
+});
+
+router.post('/library/imdb', async (req, res) => {
+  const { rows, status } = req.body || {};
+  if (!['watched', 'want'].includes(status)) return res.status(400).json({ error: 'Choose which list this file is.' });
+  const incoming = cleanImdbRows(rows, status);
+  if (!incoming.length) return res.status(400).json({ error: 'No movies or shows found in that file. Is it an IMDb CSV export?' });
+  const doc = await libraryDoc();
+  doc.items = mergeLibrary(doc.items.map((x) => x.toObject?.() || x), incoming, status);
+  await doc.save();
+  res.json({ imported: incoming.length, ...librarySummary(doc) });
+});
+
+// Looks up posters in small batches; the dashboard calls this until done.
+router.post('/library/posters', async (_req, res) => {
+  if (!tmdbConfigured()) return res.status(400).json({ error: 'Add TMDB_API_KEY on the server to load posters.' });
+  const doc = await libraryDoc();
+  const items = doc.items.map((x) => x.toObject?.() || x);
+  const result = await fillPosters(items, 40);
+  doc.items = items;
+  await doc.save();
+  res.json({ ...result, ...librarySummary(doc) });
+});
+
+router.delete('/library/imdb', async (req, res) => {
+  const { status } = req.query;
+  const doc = await libraryDoc();
+  doc.items = ['watched', 'want'].includes(status) ? doc.items.filter((x) => x.status !== status) : [];
+  await doc.save();
+  res.json(librarySummary(doc));
+});
+
+/* ---------- Visitor suggestions ---------- */
+
+router.get('/suggestions', async (_req, res) => {
+  res.json(await Suggestion.find({}, { ipHash: 0 }).sort({ createdAt: -1 }).limit(500).lean());
+});
+
+router.post('/suggestions/seen', async (_req, res) => {
+  await Suggestion.updateMany({ seen: false }, { seen: true });
+  res.json({ ok: true });
+});
+
+router.patch('/suggestions/:id', async (req, res) => {
+  if (!isId(req.params.id)) return res.status(404).json({ error: 'Not found.' });
+  const s = await Suggestion.findByIdAndUpdate(req.params.id, { approved: Boolean(req.body?.approved), seen: true }, { new: true, projection: { ipHash: 0 } }).lean();
+  if (!s) return res.status(404).json({ error: 'Not found.' });
+  res.json(s);
+});
+
+router.delete('/suggestions/:id', async (req, res) => {
+  if (!isId(req.params.id)) return res.status(404).json({ error: 'Not found.' });
+  await Suggestion.findByIdAndDelete(req.params.id);
+  res.json({ ok: true });
+});
+
 router.get('/stats', async (_req, res) => {
-  const [byType, unread, totalMessages, visits] = await Promise.all([
+  const [byType, unread, totalMessages, visits, newSuggestions] = await Promise.all([
     Item.aggregate([{ $group: { _id: '$type', count: { $sum: 1 } } }]),
     Message.countDocuments({ read: false }),
     Message.countDocuments(),
     Visit.find().sort({ day: -1 }).limit(30).lean(),
+    Suggestion.countDocuments({ seen: false }),
   ]);
   const today = new Date().toISOString().slice(0, 10);
   const weekAgo = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
@@ -113,6 +194,7 @@ router.get('/stats', async (_req, res) => {
     counts: Object.fromEntries(byType.map((t) => [t._id, t.count])),
     unread,
     totalMessages,
+    newSuggestions,
     visits: {
       today: visits.find((v) => v.day === today)?.count || 0,
       week: visits.filter((v) => v.day >= weekAgo).reduce((a, v) => a + v.count, 0),

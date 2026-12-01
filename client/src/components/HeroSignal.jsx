@@ -69,7 +69,7 @@ export default function HeroSignal({ sectionRef, targetRef, onLit }) {
           transformOrigin: '50% 100%',
           clipPath: 'polygon(48.6% 100%, 51.4% 100%, 100% 0, 0 0)',
           background:
-            'linear-gradient(to top, color-mix(in oklab, var(--accent) 55%, transparent) 0%, color-mix(in oklab, var(--accent) 24%, transparent) 45%, color-mix(in oklab, var(--accent) 10%, transparent) 70%, transparent 100%)',
+            'linear-gradient(to top, color-mix(in oklab, var(--accent) var(--beam-base, 55%), transparent) 0%, color-mix(in oklab, var(--accent) var(--beam-mid, 24%), transparent) 45%, color-mix(in oklab, var(--accent) 10%, transparent) 70%, transparent 100%)',
           filter: 'blur(6px)',
         }}
         initial={reduce ? false : { rotate: geo.angle - 38, opacity: 0 }}
@@ -111,7 +111,7 @@ export default function HeroSignal({ sectionRef, targetRef, onLit }) {
           height: 220,
           x: '-50%',
           y: '-50%',
-          background: 'radial-gradient(closest-side, color-mix(in oklab, var(--accent) 70%, white 10%), color-mix(in oklab, var(--accent) 22%, transparent) 45%, transparent)',
+          background: 'radial-gradient(closest-side, color-mix(in oklab, var(--accent) var(--lamp-core, 70%), white 10%), color-mix(in oklab, var(--accent) 22%, transparent) 45%, transparent)',
         }}
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: [0, 1, 0.3, 1, 0.75] }}

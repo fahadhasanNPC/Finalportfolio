@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Briefcase, Code, GraduationCap, Lightning, FilmSlate, Tray, Eye, Certificate } from '@phosphor-icons/react';
+import { Briefcase, Code, GraduationCap, Lightning, FilmSlate, Tray, Eye, Certificate, Lightbulb } from '@phosphor-icons/react';
 import { api } from '../lib/api.js';
 import { PageHeader } from './AdminApp.jsx';
 import { adminPath } from '../lib/owner.js';
@@ -28,11 +28,14 @@ export default function Overview() {
     <>
       <PageHeader title="Overview" sub="A quick look at your portfolio." />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Eye} label="Visits today" value={stats?.visits.today} />
         <Stat icon={Eye} label="Visits, last 7 days" value={stats?.visits.week} />
         <Link to={adminPath('messages')} className="block">
           <Stat icon={Tray} label="Unread messages" value={stats?.unread} highlight={stats?.unread > 0} />
+        </Link>
+        <Link to={adminPath('suggestions')} className="block">
+          <Stat icon={Lightbulb} label="New suggestions" value={stats?.newSuggestions} highlight={stats?.newSuggestions > 0} />
         </Link>
       </div>
 

@@ -2,13 +2,14 @@ import { useRef, useState } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion } from 'motion/react';
 import { ArrowRight, DownloadSimple } from '@phosphor-icons/react';
 import HeroSignal from './HeroSignal.jsx';
+import HeroLine from './HeroLine.jsx';
 import { Button, Img } from './ui.jsx';
 import Socials from './Socials.jsx';
 import { initials } from '../lib/utils.js';
 
 const EASE = [0.16, 1, 0.3, 1];
 
-export default function Hero({ profile, hasProjects }) {
+export default function Hero({ profile, hasProjects, lines, lineSource }) {
   const reduce = useReducedMotion();
   const sectionRef = useRef(null);
   const nameRef = useRef(null);
@@ -59,7 +60,8 @@ export default function Hero({ profile, hasProjects }) {
               {profile.tagline}
             </motion.p>
           )}
-          <motion.div {...enter(4)} className="mt-9 flex flex-wrap items-center gap-3">
+          <HeroLine lines={lines} source={lineSource} />
+          <motion.div {...enter(5)} className="mt-8 flex flex-wrap items-center gap-3">
             <Button as="a" href={hasProjects ? '#projects' : '#contact'}>
               {hasProjects ? 'View projects' : 'Contact me'} <ArrowRight size={16} weight="bold" />
             </Button>

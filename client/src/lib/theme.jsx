@@ -14,7 +14,7 @@ function readSaved() {
 
 export function ThemeProvider({ children }) {
   const [userTheme, setUserTheme] = useState(readSaved);
-  const [defaultTheme, setDefaultTheme] = useState('knight');
+  const [defaultTheme, setDefaultTheme] = useState('neon');
   const theme = THEMES.some((t) => t.id === userTheme) ? userTheme : defaultTheme;
 
   useEffect(() => {

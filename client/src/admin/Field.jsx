@@ -26,7 +26,16 @@ export default function Field({ field, value, onChange }) {
         {field.required && <span className="text-accent"> *</span>}
       </label>
       <Control id={id} field={field} value={value} onChange={onChange} />
-      {field.help && <p className="text-xs text-muted">{field.help}</p>}
+      {(field.help || field.max) && (
+        <div className="flex items-start justify-between gap-4 text-xs text-muted">
+          <p>{field.help}</p>
+          {field.max && (
+            <span className={cx('shrink-0 font-mono', String(value ?? '').length >= field.max && 'text-accent')}>
+              {String(value ?? '').length}/{field.max}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -35,7 +44,7 @@ function Control({ id, field, value, onChange }) {
   const v = value ?? '';
   switch (field.type) {
     case 'textarea':
-      return <textarea id={id} rows={field.rows || 4} value={v} onChange={(e) => onChange(e.target.value)} className={`${inputCls} resize-y`} />;
+      return <textarea id={id} rows={field.rows || 4} maxLength={field.max} value={v} onChange={(e) => onChange(e.target.value)} className={`${inputCls} resize-y`} />;
     case 'select':
       return (
         <select id={id} value={v} onChange={(e) => onChange(e.target.value)} className={inputCls}>
@@ -63,6 +72,7 @@ function Control({ id, field, value, onChange }) {
           id={id}
           type={field.type === 'url' ? 'url' : field.type === 'email' ? 'email' : 'text'}
           placeholder={field.type === 'url' ? 'https://' : undefined}
+          maxLength={field.max}
           value={v}
           onChange={(e) => onChange(e.target.value)}
           className={inputCls}

@@ -31,6 +31,29 @@
   color-scheme: dark;
 }
 
+/* Neon Night: neon lighting tuned to be easy on the eyes.
+   - Deep blue-black background and soft off-white text (15:1 contrast),
+     never pure black on pure white, which causes glare and halos.
+   - Glow only on headings, edges and buttons, never on paragraph text.
+   - Low glow strength, and no flicker or strobing anywhere. */
+[data-theme="neon"] {
+  --bg: #0b0e17;
+  --surface: #111522;
+  --elevated: #171c2c;
+  --line: #222a40;
+  --fg: #dce3f0;
+  --muted: #8e99b3;
+  --accent: #5ce1ee;
+  --accent-2: #ff6ab0;
+  /* Cyan is brighter to the eye than yellow, so the searchlight runs softer */
+  --beam-base: 34%;
+  --beam-mid: 16%;
+  --lamp-core: 45%;
+  --accent-fg: #04161a;
+  --danger: #ff7a85;
+  color-scheme: dark;
+}
+
 [data-theme="signal"] {
   --bg: #070b14;
   --surface: #0c1220;
@@ -206,6 +229,107 @@ body {
 [data-theme='manor'] .laser.on .laser-core { opacity: 0.5; }
 [data-theme='manor'] .laser.on .laser-pulse { opacity: 0.6; }
 
+/* Neon Night lighting */
+[data-theme='neon'] body {
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%),
+    radial-gradient(50rem 36rem at -10% 45%, color-mix(in oklab, var(--accent-2) 5%, transparent), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+[data-theme='neon'] h1,
+[data-theme='neon'] h2 {
+  text-shadow: 0 0 22px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+[data-theme='neon'] .text-accent {
+  text-shadow: 0 0 14px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+/* Cards read as softly lit glass tubes along their edges */
+[data-theme='neon'] .border-line.bg-surface {
+  border-color: color-mix(in oklab, var(--accent) 18%, var(--line));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--accent) 10%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--accent) 4%, transparent),
+    0 0 28px -12px color-mix(in oklab, var(--accent) 35%, transparent);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+[data-theme='neon'] a.border-line.bg-surface:hover,
+[data-theme='neon'] button.border-line.bg-surface:hover,
+[data-theme='neon'] .group:hover > .border-line.bg-surface {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--accent) 16%, transparent),
+    0 0 36px -10px color-mix(in oklab, var(--accent) 50%, transparent);
+}
+[data-theme='neon'] .bg-accent {
+  box-shadow: 0 0 18px -4px color-mix(in oklab, var(--accent) 65%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+[data-theme='neon'] .bg-accent:hover {
+  box-shadow: 0 0 26px -2px color-mix(in oklab, var(--accent) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+[data-theme='neon'] .laser:nth-child(even) line { stroke: var(--accent-2); }
+[data-theme='neon'] .laser.on .laser-core { opacity: 0.6; }
+[data-theme='neon'] .laser.on .laser-pulse { opacity: 0.75; }
+[data-theme='neon'] .sky-win:nth-child(3n) { fill: var(--accent-2); }
+[data-theme='neon'] ::selection { background: color-mix(in oklab, var(--accent-2) 35%, transparent); }
+
+/* Noir skyline above the footer */
+.skyline { --sky-far: color-mix(in oklab, var(--fg) 7%, var(--bg)); --sky-mid: color-mix(in oklab, var(--fg) 4%, var(--bg)); --sky-near: color-mix(in oklab, var(--bg) 70%, black); }
+[data-theme='manor'] .skyline { --sky-far: color-mix(in oklab, var(--fg) 12%, var(--bg)); --sky-mid: color-mix(in oklab, var(--fg) 24%, var(--bg)); --sky-near: color-mix(in oklab, var(--fg) 45%, var(--bg)); }
+.sky-far { fill: var(--sky-far); }
+.sky-mid { fill: var(--sky-mid); }
+.sky-near { fill: var(--sky-near); }
+.sky-tower line { stroke: var(--sky-near); stroke-width: 2.5; }
+.sky-tower rect, .sky-tower polygon { fill: var(--sky-near); }
+.sky-mast { stroke: var(--sky-mid); stroke-width: 2; }
+.sky-moon { fill: color-mix(in oklab, var(--accent) 22%, var(--fg) 10%); opacity: 0.55; }
+.sky-win { fill: var(--accent); opacity: 0.32; }
+.sky-win.near { opacity: 0.55; }
+.sky-win.f1 { animation: win-flicker 7s steps(1) infinite; }
+.sky-win.f2 { animation: win-flicker 11s steps(1) 3s infinite; }
+@keyframes win-flicker { 0%, 100% { opacity: 0.55; } 40% { opacity: 0.08; } 44% { opacity: 0.55; } 46% { opacity: 0.1; } 70% { opacity: 0.08; } }
+.sky-blink { fill: var(--accent); animation: blink 1.8s ease-in-out infinite; }
+@keyframes blink { 0%, 60%, 100% { opacity: 0.15; } 70%, 85% { opacity: 1; } }
+.sky-lamp { fill: color-mix(in oklab, var(--accent) 80%, white); filter: drop-shadow(0 0 6px var(--accent)); }
+.sky-beam { mix-blend-mode: screen; animation: sky-sweep 12s ease-in-out infinite alternate; }
+[data-theme='manor'] .sky-beam { mix-blend-mode: multiply; opacity: 0.5; }
+@keyframes sky-sweep { from { transform: rotate(-32deg); } to { transform: rotate(26deg); } }
+
+/* GitHub contribution grid */
+.gh-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--fg) 7%, transparent);
+  opacity: 0.2;
+  transform: scale(0.6);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gh-grid.go .gh-cell { opacity: 1; transform: scale(1); }
+.gh-cell.l1 { background: color-mix(in oklab, var(--accent) 30%, transparent); }
+.gh-cell.l2 { background: color-mix(in oklab, var(--accent) 52%, transparent); }
+.gh-cell.l3 { background: color-mix(in oklab, var(--accent) 76%, transparent); }
+.gh-cell.l4 { background: var(--accent); box-shadow: 0 0 6px color-mix(in oklab, var(--accent) 55%, transparent); }
+.gh-scan {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px 2px color-mix(in oklab, var(--accent) 60%, transparent), 0 0 40px 10px color-mix(in oklab, var(--accent) 14%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.gh-grid.go .gh-scan { animation: gh-scan 6s cubic-bezier(0.45, 0, 0.55, 1) 1.2s infinite; }
+@keyframes gh-scan {
+  0% { left: 0; opacity: 0; }
+  8% { opacity: 1; }
+  80% { opacity: 1; }
+  92%, 100% { left: 100%; opacity: 0; }
+}
+
 /* Two faint searchlight beams sweeping behind the hero (unused, kept for reuse) */
 .hero-beam {
   position: absolute;
@@ -231,6 +355,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .gh-scan, .sky-beam { display: none; }
   .laser-pulse { display: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { SECTIONS, DEFAULT_SETTINGS } from '@shared/schemas.js';
+import { SECTIONS, DEFAULT_SETTINGS, withAllSections } from '@shared/schemas.js';
 import { usePortfolio, trackVisit } from '../lib/usePortfolio.js';
 import { useTheme } from '../lib/theme.jsx';
 import Nav from '../components/Nav.jsx';
@@ -12,6 +12,10 @@ import Footer from '../components/Footer.jsx';
 import CommandPalette from '../components/CommandPalette.jsx';
 import SignalOverlay from '../components/SignalOverlay.jsx';
 import LaserField from '../components/LaserField.jsx';
+import Skyline from '../components/Skyline.jsx';
+import GitHub, { githubUser } from '../components/GitHub.jsx';
+import Watchlist from '../components/Watchlist.jsx';
+import Suggest from '../components/Suggest.jsx';
 import OwnerButton from '../components/OwnerButton.jsx';
 import { useNavigate } from 'react-router-dom';
 import { ADMIN_BASE } from '../lib/owner.js';
@@ -84,12 +88,15 @@ export default function Home() {
       about: Boolean(data.profile.bio),
       experience: items.experience.length > 0,
       projects: items.project.length > 0,
+      github: Boolean(githubUser(data.profile.github)),
       education: items.education.length + items.certification.length > 0,
       skills: items.skill.length > 0,
       interests: items.interest.length > 0,
+      watchlist: Boolean(data.meta?.watchlist),
+      suggest: Boolean(data.meta?.suggest),
       contact: true,
     };
-    const order = data.settings.sections?.length ? data.settings.sections : DEFAULT_SETTINGS.sections;
+    const order = withAllSections(data.settings.sections?.length ? data.settings.sections : DEFAULT_SETTINGS.sections);
     return order.filter((s) => s.visible && hasContent[s.key]).map((s) => SECTIONS.find((x) => x.key === s.key)).filter(Boolean);
   }, [data]);
 
@@ -100,9 +107,12 @@ export default function Home() {
     about: () => <About profile={profile} items={items} />,
     experience: () => <Experience items={items.experience} />,
     projects: () => <Projects items={items.project} />,
+    github: () => <GitHub url={profile.github} />,
     education: () => <Education education={items.education} certifications={items.certification} />,
     skills: () => <Skills items={items.skill} />,
     interests: () => <Interests items={items.interest} />,
+    watchlist: () => <Watchlist />,
+    suggest: () => <Suggest />,
     contact: () => <Contact profile={profile} />,
   };
 
@@ -114,11 +124,12 @@ export default function Home() {
       </a>
       <Nav name={profile.name} links={visible} onOpenPalette={() => setPalette(true)} />
       <main id="main" className="relative">
-        <Hero profile={profile} hasProjects={visible.some((s) => s.key === 'projects')} />
+        <Hero profile={profile} hasProjects={visible.some((s) => s.key === 'projects')} lines={items.quote} lineSource={data.settings.lineSource} />
         {visible.map((s) => (
           <div key={s.key}>{render[s.key]()}</div>
         ))}
       </main>
+      <Skyline />
       <Footer name={profile.name} />
       <CommandPalette open={palette} onClose={() => setPalette(false)} links={visible} profile={profile} onSignal={openSignal} />
       <SignalOverlay open={signal} onClose={closeSignal} name={profile.name} emblem={profile.signalEmblem} />

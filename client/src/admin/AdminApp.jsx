@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Routes, Route, Navigate, NavLink, useNavigate, Link } from 'react-router-dom';
 import {
-  Gauge, User, Briefcase, Code, GraduationCap, Certificate, Lightning, FilmSlate, Tray, Gear, SignOut, ArrowSquareOut, List, X,
+  Gauge, User, Briefcase, Code, GraduationCap, Certificate, Lightning, FilmSlate, Quotes, Television, Lightbulb, Tray, Gear, SignOut, ArrowSquareOut, List, X,
 } from '@phosphor-icons/react';
 import { api, getToken, setToken } from '../lib/api.js';
 import { cx } from '../lib/utils.js';
@@ -9,6 +9,8 @@ import ThemePicker from '../components/ThemePicker.jsx';
 import Login from './Login.jsx';
 import Overview from './Overview.jsx';
 import ProfileEditor from './ProfileEditor.jsx';
+import Watchlist from './Watchlist.jsx';
+import Suggestions from './Suggestions.jsx';
 import ItemsManager from './ItemsManager.jsx';
 import Messages from './Messages.jsx';
 import Settings from './Settings.jsx';
@@ -27,7 +29,10 @@ const NAV = [
   { to: 'certifications', label: 'Certifications', icon: Certificate },
   { to: 'skills', label: 'Skills', icon: Lightning },
   { to: 'interests', label: 'Interests', icon: FilmSlate },
+  { to: 'lines', label: 'Lines', icon: Quotes },
+  { to: 'watchlist', label: 'Watchlist', icon: Television },
   { to: 'messages', label: 'Messages', icon: Tray },
+  { to: 'suggestions', label: 'Suggestions', icon: Lightbulb },
   { to: 'settings', label: 'Settings', icon: Gear },
 ];
 
@@ -143,6 +148,9 @@ function Shell() {
             <Route path="certifications" element={<ItemsManager type="certification" />} />
             <Route path="skills" element={<ItemsManager type="skill" />} />
             <Route path="interests" element={<ItemsManager type="interest" />} />
+            <Route path="lines" element={<ItemsManager type="quote" />} />
+            <Route path="watchlist" element={<Watchlist />} />
+            <Route path="suggestions" element={<Suggestions />} />
             <Route path="messages" element={<Messages onUnreadChange={setUnread} />} />
             <Route path="settings" element={<Settings />} />
             <Route path="*" element={<Navigate to={adminPath()} replace />} />

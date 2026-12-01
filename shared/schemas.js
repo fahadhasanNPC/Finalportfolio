@@ -3,6 +3,7 @@
 // in the dashboard editor automatically.
 
 export const THEMES = [
+  { id: 'neon', name: 'Neon Night', mode: 'dark', swatch: ['#0b0e17', '#5ce1ee'] },
   { id: 'knight', name: 'Dark Knight', mode: 'dark', swatch: ['#0a0a0b', '#f2c230'] },
   { id: 'signal', name: 'Signal', mode: 'dark', swatch: ['#070b14', '#ffd34d'] },
   { id: 'asylum', name: 'Asylum', mode: 'dark', swatch: ['#090d0b', '#8fd16a'] },
@@ -13,9 +14,12 @@ export const SECTIONS = [
   { key: 'about', label: 'About' },
   { key: 'experience', label: 'Experience' },
   { key: 'projects', label: 'Projects' },
+  { key: 'github', label: 'GitHub' },
   { key: 'education', label: 'Education' },
   { key: 'skills', label: 'Skills' },
   { key: 'interests', label: 'Interests' },
+  { key: 'watchlist', label: 'Watchlist' },
+  { key: 'suggest', label: 'Suggest' },
   { key: 'contact', label: 'Contact' },
 ];
 
@@ -35,11 +39,28 @@ export const PROFILE_FIELDS = [
   { name: 'available', label: 'Show "Open to opportunities" badge', type: 'boolean' },
   { name: 'signalEmblem', label: 'Signal emblem', type: 'image', help: 'Your own logo, projected in the searchlight. A dark logo on a white or transparent background works best. Leave empty to show your initials.' },
   { name: 'github', label: 'GitHub URL', type: 'url' },
+  { name: 'myanimelist', label: 'MyAnimeList username', type: 'text', max: 40, help: 'Your public anime list appears in the Watchlist section. Needs MAL_CLIENT_ID set on the server.' },
   { name: 'linkedin', label: 'LinkedIn URL', type: 'url' },
   { name: 'x', label: 'X / Twitter URL', type: 'url' },
   { name: 'facebook', label: 'Facebook URL', type: 'url' },
   { name: 'website', label: 'Other website', type: 'url' },
 ];
+
+export const SUGGEST_CATEGORIES = ['Movie', 'Show', 'Anime', 'Game', 'Music', 'Book', 'Other'];
+export const WATCH_STATUSES = [
+  { id: 'all', label: 'All' },
+  { id: 'watching', label: 'Watching' },
+  { id: 'watched', label: 'Watched' },
+  { id: 'want', label: 'Want to watch' },
+];
+
+export const LINE_KINDS = ['Poetry', 'Advice', 'Motivation', 'Thought'];
+export const LINE_SOURCES = [
+  { id: 'web', label: 'From the internet', help: 'Fresh quotes fetched live, refreshed every hour' },
+  { id: 'mine', label: 'My lines only', help: 'Only the lines you add in Dashboard > Lines' },
+  { id: 'both', label: 'Mix of both', help: 'Your lines mixed in with quotes from the internet' },
+];
+export const LINE_MAX = 180; // about three lines in the hero, so the layout never jumps
 
 export const SCHEMAS = {
   experience: {
@@ -133,13 +154,45 @@ export const SCHEMAS = {
       { name: 'rating', label: 'Rating (1-5)', type: 'number', min: 1, max: 5 },
     ],
   },
+  quote: {
+    label: 'Lines',
+    singular: 'line',
+    title: 'text',
+    subtitle: 'author',
+    fields: [
+      {
+        name: 'text',
+        label: 'Line',
+        type: 'textarea',
+        rows: 3,
+        required: true,
+        max: LINE_MAX,
+        help: 'A poem fragment, advice or a motivating thought. Up to 180 characters keeps it to about three lines on your homepage.',
+      },
+      { name: 'author', label: 'Author', type: 'text', max: 60, help: 'Leave empty if the words are your own' },
+      { name: 'kind', label: 'Kind', type: 'select', options: LINE_KINDS },
+    ],
+  },
 };
 
 export const DEFAULT_SETTINGS = {
-  theme: 'knight',
+  theme: 'neon',
+  lineSource: 'web',
   seoDescription: '',
   sections: SECTIONS.map((s) => ({ key: s.key, visible: true })),
 };
+
+// Saved section lists from older versions may miss newer sections: add them
+// right after their neighbour in the default order so nothing disappears.
+export function withAllSections(list) {
+  const out = (Array.isArray(list) && list.length ? list : []).filter((x) => SECTIONS.some((s) => s.key === x.key));
+  SECTIONS.forEach((sec, i) => {
+    if (out.some((x) => x.key === sec.key)) return;
+    const prev = i === 0 ? -1 : out.findIndex((x) => x.key === SECTIONS[i - 1].key);
+    out.splice(i === 0 ? 0 : prev >= 0 ? prev + 1 : out.length, 0, { key: sec.key, visible: true });
+  });
+  return out;
+}
 
 // Turn a flat list of items into { type: [ {_id, ...data} ] }
 export function groupItems(items) {

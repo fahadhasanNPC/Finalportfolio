@@ -1,7 +1,7 @@
 import { Profile, Item } from './models.js';
 import { connectDB } from './db.js';
 import { DEFAULT_PROFILE, DEFAULT_ITEMS } from '../shared/seed.js';
-import { DEFAULT_SETTINGS, SCHEMAS, PROFILE_FIELDS, THEMES, SECTIONS } from '../shared/schemas.js';
+import { DEFAULT_SETTINGS, SCHEMAS, PROFILE_FIELDS, THEMES, SECTIONS, LINE_SOURCES, withAllSections } from '../shared/schemas.js';
 
 let seededOnce = false;
 
@@ -43,7 +43,7 @@ export function cleanFields(fields, data = {}) {
     } else if (f.type === 'image' || f.type === 'file') {
       v = str(v, 4_500_000); // allows compressed data URLs
     } else {
-      v = str(v);
+      v = str(v, f.max);
     }
     out[f.name] = v;
   }
@@ -61,14 +61,15 @@ export function cleanSettings(s = {}) {
   const out = {};
   if (s.theme && THEMES.some((t) => t.id === s.theme)) out.theme = s.theme;
   if ('seoDescription' in s) out.seoDescription = str(s.seoDescription, 300);
+  if (LINE_SOURCES.some((x) => x.id === s.lineSource)) out.lineSource = s.lineSource;
   if (Array.isArray(s.sections)) {
     const valid = new Set(SECTIONS.map((x) => x.key));
     const seen = new Set();
-    out.sections = s.sections
-      .filter((x) => x && valid.has(x.key) && !seen.has(x.key) && seen.add(x.key))
-      .map((x) => ({ key: x.key, visible: x.visible !== false }));
-    // Append any section missing from the list so nothing gets lost.
-    for (const sec of SECTIONS) if (!seen.has(sec.key)) out.sections.push({ key: sec.key, visible: true });
+    out.sections = withAllSections(
+      s.sections
+        .filter((x) => x && valid.has(x.key) && !seen.has(x.key) && seen.add(x.key))
+        .map((x) => ({ key: x.key, visible: x.visible !== false })),
+    );
   }
   return out;
 }

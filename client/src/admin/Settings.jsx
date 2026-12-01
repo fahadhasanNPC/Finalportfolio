@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowDown, FloppyDisk, DownloadSimple, UploadSimple, Check } from '@phosphor-icons/react';
-import { SECTIONS, THEMES } from '@shared/schemas.js';
+import { SECTIONS, THEMES, LINE_SOURCES, withAllSections } from '@shared/schemas.js';
 import { api } from '../lib/api.js';
 import { cx } from '../lib/utils.js';
 import { Button } from '../components/ui.jsx';
@@ -17,7 +17,7 @@ export default function Settings() {
 
   useEffect(() => {
     api('/admin/profile', { auth: true })
-      .then((r) => setSettings(r.settings))
+      .then((r) => setSettings({ ...r.settings, sections: withAllSections(r.settings.sections) }))
       .catch((e) => toast(e.message, 'error'));
   }, [toast]);
 
@@ -25,7 +25,7 @@ export default function Settings() {
     setSaving(true);
     try {
       const r = await api('/admin/profile', { method: 'PUT', auth: true, body: { settings } });
-      setSettings(r.settings);
+      setSettings({ ...r.settings, sections: withAllSections(r.settings.sections) });
       toast('Settings saved');
     } catch (e) {
       toast(e.message, 'error');
@@ -56,7 +56,7 @@ export default function Settings() {
 
       <div className="space-y-6">
         <Card title="Default theme" sub="What new visitors see. They can still switch themes themselves.">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {THEMES.map((t) => (
               <button
                 key={t.id}
@@ -75,6 +75,29 @@ export default function Settings() {
                 </div>
               </button>
             ))}
+          </div>
+        </Card>
+
+        <Card title="Homepage line" sub="Where the poetry, advice or motivational line under your intro comes from. A new one shows on every refresh.">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {LINE_SOURCES.map((o) => {
+              const active = (settings.lineSource || 'web') === o.id;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => setSettings((s) => ({ ...s, lineSource: o.id }))}
+                  aria-pressed={active}
+                  className={cx('rounded-2xl border p-4 text-left transition', active ? 'border-accent ring-2 ring-accent/30' : 'border-line hover:border-muted')}
+                >
+                  <span className="flex items-center justify-between text-sm font-medium">
+                    {o.label}
+                    {active && <Check size={14} className="text-accent" />}
+                  </span>
+                  <span className="mt-1 block text-xs text-muted">{o.help}</span>
+                </button>
+              );
+            })}
           </div>
         </Card>
 

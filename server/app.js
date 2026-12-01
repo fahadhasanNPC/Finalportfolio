@@ -18,6 +18,8 @@ app.get('/api/health', async (_req, res) => {
     ADMIN_EMAIL: Boolean(process.env.ADMIN_EMAIL),
     ADMIN_PASSWORD: Boolean(process.env.ADMIN_PASSWORD),
     JWT_SECRET: (process.env.JWT_SECRET || '').length >= 16,
+    MAL_CLIENT_ID: Boolean(process.env.MAL_CLIENT_ID),
+    TMDB_API_KEY: Boolean(process.env.TMDB_API_KEY),
   };
   if (!hasDb()) return res.json({ ok: true, database: 'not configured (MONGODB_URI missing)', env });
   try {

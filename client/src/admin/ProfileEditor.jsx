@@ -10,7 +10,7 @@ import { useToast } from './Toast.jsx';
 const GROUPS = [
   { title: 'Basics', names: ['name', 'title', 'tagline', 'bio', 'avatar', 'available'] },
   { title: 'Contact', names: ['location', 'email', 'phone', 'resumeUrl'] },
-  { title: 'Social links', names: ['github', 'linkedin', 'x', 'facebook', 'website'] },
+  { title: 'Social links', names: ['github', 'linkedin', 'x', 'facebook', 'website', 'myanimelist'] },
   { title: 'Signal', names: ['signalEmblem'] },
 ];
 

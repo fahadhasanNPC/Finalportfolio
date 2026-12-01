@@ -52,6 +52,45 @@ const AdminSchema = new Schema(
   { timestamps: true }
 );
 
+// Movies and shows imported from an IMDb CSV export (one document, key 'imdb').
+const LibraryItemSchema = new Schema(
+  {
+    id: { type: String, required: true }, // IMDb id, e.g. tt0468569
+    title: { type: String, required: true, maxlength: 300 },
+    year: { type: String, default: '' },
+    kind: { type: String, enum: ['movie', 'tv'], default: 'movie' },
+    status: { type: String, enum: ['watched', 'want'], default: 'watched' },
+    rating: { type: Number, default: null }, // your rating, 1 to 10
+    imdbRating: { type: Number, default: null },
+    genres: { type: String, default: '' },
+    poster: { type: String, default: '' }, // '' = not looked up yet, 'none' = no poster found
+    added: { type: String, default: '' },
+  },
+  { _id: false }
+);
+
+const LibrarySchema = new Schema(
+  {
+    key: { type: String, default: 'imdb', unique: true },
+    items: { type: [LibraryItemSchema], default: [] },
+  },
+  { timestamps: true }
+);
+
+// Things visitors suggest. Only ones you approve appear on the site.
+const SuggestionSchema = new Schema(
+  {
+    category: { type: String, required: true },
+    title: { type: String, required: true, maxlength: 120 },
+    note: { type: String, maxlength: 400, default: '' },
+    name: { type: String, maxlength: 60, default: '' },
+    approved: { type: Boolean, default: false },
+    seen: { type: Boolean, default: false },
+    ipHash: { type: String, default: '', index: true },
+  },
+  { timestamps: true }
+);
+
 const VisitSchema = new Schema({
   day: { type: String, required: true, unique: true }, // YYYY-MM-DD
   count: { type: Number, default: 0 },
@@ -61,4 +100,6 @@ export const Profile = mongoose.models.Profile || mongoose.model('Profile', Prof
 export const Item = mongoose.models.Item || mongoose.model('Item', ItemSchema);
 export const Message = mongoose.models.Message || mongoose.model('Message', MessageSchema);
 export const Admin = mongoose.models.Admin || mongoose.model('Admin', AdminSchema);
+export const Library = mongoose.models.Library || mongoose.model('Library', LibrarySchema);
+export const Suggestion = mongoose.models.Suggestion || mongoose.model('Suggestion', SuggestionSchema);
 export const Visit = mongoose.models.Visit || mongoose.model('Visit', VisitSchema);
